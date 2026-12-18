@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Day / Bliss Frutiger Aero (Default) */
+  --bg: #3996EA;
+  --surface: #FFFFFF;
+  --surface-elevated: #F1F6FC;
+  --xp-chrome: #ECE9D8;
+  --ink: #102038;
+  --ink-muted: #3E5370;
+  --border: #9EB6D4;
+  --window-border: #0A3A94;
+  --accent: #0E6FE8;
+  --accent-ink: #FFFFFF;
+  color-scheme: light;
+}
+
+html.dark {
+  /* Night / Midnight Vista Aero */
+  --bg: #0A1B33;
+  --surface: #0E1B2E;
+  --surface-elevated: #152842;
+  --xp-chrome: #16263D;
+  --ink: #F1F6FC;
+  --ink-muted: #A4BCD8;
+  --border: #2B456B;
+  --window-border: #2E64B5;
+  --accent: #38BDF8;
+  --accent-ink: #071324;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color: var(--ink);
+  }
+
+  body {
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", Tahoma, Verdana, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    background-color: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Bliss Frutiger Aero Desktop Wallpaper */
+.aero-desktop {
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 102%, rgba(92, 189, 42, 0.92) 0%, rgba(71, 160, 29, 0.72) 48%, transparent 72%),
+    radial-gradient(ellipse 65% 32% at 15% 12%, rgba(255, 255, 255, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 28% at 82% 18%, rgba(255, 255, 255, 0.48) 0%, transparent 58%),
+    linear-gradient(180deg, #1672D8 0%, #48A8F8 42%, #9DD7FF 76%, #6BC436 100%);
+  background-attachment: fixed;
+}
+
+html.dark .aero-desktop {
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 102%, rgba(20, 83, 45, 0.85) 0%, rgba(15, 58, 42, 0.55) 48%, transparent 72%),
+    radial-gradient(ellipse 55% 28% at 80% 15%, rgba(56, 189, 248, 0.16) 0%, transparent 58%),
+    linear-gradient(180deg, #071426 0%, #0D274D 48%, #103B5C 78%, #0E3325 100%);
+  background-attachment: fixed;
+}
+
+/* Windows XP Luna Titlebar */
+.xp-titlebar {
+  background: linear-gradient(
+    180deg,
+    #4BA0FF 0%,
+    #2473EC 14%,
+    #0E55CC 52%,
+    #1B67E0 86%,
+    #0B3E9A 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+html.dark .xp-titlebar {
+  background: linear-gradient(
+    180deg,
+    #2D67BA 0%,
+    #19448A 18%,
+    #0F2F66 55%,
+    #183E7D 88%,
+    #0B224A 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.35);
+}
+
+/* Windows XP Classic Window Shell */
+.xp-window {
+  background-color: var(--surface);
+  border: 2px solid var(--window-border);
+  border-radius: 8px 8px 4px 4px;
+  box-shadow:
+    0 12px 28px rgba(7, 26, 56, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* XP Control Buttons */
+.xp-btn-ctrl {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #5BA6FF 0%, #246CE0 55%, #1650B8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.xp-btn-close {
+  background: linear-gradient(180deg, #F07A68 0%, #D94336 52%, #B5271C 100%);
+}
+
+/* Frutiger Aero Glossy Gel Button */
+.aero-btn {
+  background: linear-gradient(180deg, #5BB8FF 0%, #1C7CEB 49%, #0D62CC 51%, #1E82F0 100%);
+  border: 1px solid #0B4EA6;
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 2px 6px rgba(10, 45, 102, 0.28);
+  border-radius: 6px;
+}
+
+.aero-btn:hover {
+  filter: brightness(1.06);
+}
+
+.aero-btn-secondary {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E7EEF7 50%, #D8E4F2 100%);
+  border: 1px solid #7E9BC0;
+  color: #102038;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border-radius: 6px;
+}
+
+html.dark .aero-btn-secondary {
+  background: linear-gradient(180deg, #213756 0%, #162842 100%);
+  border: 1px solid #3B5D8F;
+  color: #F1F6FC;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* XP Taskbar & Start Button */
+.xp-taskbar {
+  background: linear-gradient(180deg, #3B88F5 0%, #2468D8 12%, #1C58C4 85%, #123E94 100%);
+  border-top: 1px solid #6BB0FF;
+  box-shadow: 0 -4px 16px rgba(7, 26, 56, 0.35);
+}
+
+html.dark .xp-taskbar {
+  background: linear-gradient(180deg, #1A3A6E 0%, #11284F 18%, #0B1B38 88%, #071226 100%);
+  border-top: 1px solid #2E5B9E;
+}
+
+.xp-start-btn {
+  background: linear-gradient(180deg, #6FD048 0%, #42A624 48%, #2E8A16 52%, #399A1E 100%);
+  border-right: 1px solid #1E610E;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border-radius: 0 14px 14px 0;
+}
+
+.xp-start-btn:hover {
+  filter: brightness(1.08);
+}
+
+/* Classic XP Menubar */
+.xp-menubar {
+  background-color: var(--xp-chrome);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,247 @@
+[
+  {
+    "id": "my-computer",
+    "label": "My Computer",
+    "file": "My Computer.png",
+    "url": "/icons/xp/My Computer.png",
+    "category": "System"
+  },
+  {
+    "id": "desktop",
+    "label": "Desktop",
+    "file": "Desktop.png",
+    "url": "/icons/xp/Desktop.png",
+    "category": "System"
+  },
+  {
+    "id": "control-panel",
+    "label": "Control Panel",
+    "file": "Control Panel.png",
+    "url": "/icons/xp/Control Panel.png",
+    "category": "System"
+  },
+  {
+    "id": "folder-opened",
+    "label": "Folder Opened",
+    "file": "Folder Opened.png",
+    "url": "/icons/xp/Folder Opened.png",
+    "category": "Files"
+  },
+  {
+    "id": "folder-closed",
+    "label": "Folder Closed",
+    "file": "Folder Closed.png",
+    "url": "/icons/xp/Folder Closed.png",
+    "category": "Files"
+  },
+  {
+    "id": "folder-options",
+    "label": "Folder Options",
+    "file": "Folder Options.png",
+    "url": "/icons/xp/Folder Options.png",
+    "category": "Settings"
+  },
+  {
+    "id": "folder-view",
+    "label": "Folder View",
+    "file": "Folder View.png",
+    "url": "/icons/xp/Folder View.png",
+    "category": "Files"
+  },
+  {
+    "id": "briefcase",
+    "label": "Briefcase (Portfolio)",
+    "file": "Briefcase.png",
+    "url": "/icons/xp/Briefcase.png",
+    "category": "Work"
+  },
+  {
+    "id": "my-documents",
+    "label": "My Documents",
+    "file": "My Documents.png",
+    "url": "/icons/xp/My Documents.png",
+    "category": "Files"
+  },
+  {
+    "id": "my-pictures",
+    "label": "My Pictures",
+    "file": "My Pictures.png",
+    "url": "/icons/xp/My Pictures.png",
+    "category": "Media"
+  },
+  {
+    "id": "my-network",
+    "label": "My Network Places",
+    "file": "My Network Places.png",
+    "url": "/icons/xp/My Network Places.png",
+    "category": "Network"
+  },
+  {
+    "id": "notepad",
+    "label": "Notepad / Document",
+    "file": "Notepad.png",
+    "url": "/icons/xp/Notepad.png",
+    "category": "Files"
+  },
+  {
+    "id": "generic-document",
+    "label": "Generic Document",
+    "file": "Generic Document.png",
+    "url": "/icons/xp/Generic Document.png",
+    "category": "Files"
+  },
+  {
+    "id": "user-accounts",
+    "label": "User Accounts",
+    "file": "User Accounts.png",
+    "url": "/icons/xp/User Accounts.png",
+    "category": "Profile"
+  },
+  {
+    "id": "address-book",
+    "label": "Address Book",
+    "file": "Address Book.png",
+    "url": "/icons/xp/Address Book.png",
+    "category": "Profile"
+  },
+  {
+    "id": "mail",
+    "label": "Mail / Contact",
+    "file": "OE Create Mail.png",
+    "url": "/icons/xp/OE Create Mail.png",
+    "category": "Communication"
+  },
+  {
+    "id": "appearance",
+    "label": "Appearance & Themes",
+    "file": "Appearance.png",
+    "url": "/icons/xp/Appearance.png",
+    "category": "Settings"
+  },
+  {
+    "id": "display",
+    "label": "Display Properties",
+    "file": "Display Properties.png",
+    "url": "/icons/xp/Display Properties.png",
+    "category": "Settings"
+  },
+  {
+    "id": "performance",
+    "label": "Performance & Traffic",
+    "file": "Performance.png",
+    "url": "/icons/xp/Performance.png",
+    "category": "System"
+  },
+  {
+    "id": "performance-monitor",
+    "label": "Performance Monitor",
+    "file": "Performance Monitor.png",
+    "url": "/icons/xp/Performance Monitor.png",
+    "category": "System"
+  },
+  {
+    "id": "audio-devices",
+    "label": "Sounds & Audio",
+    "file": "Audio Devices.png",
+    "url": "/icons/xp/Audio Devices.png",
+    "category": "Media"
+  },
+  {
+    "id": "media-center",
+    "label": "Media Center",
+    "file": "Media Center.png",
+    "url": "/icons/xp/Media Center.png",
+    "category": "Media"
+  },
+  {
+    "id": "network-internet",
+    "label": "Network & Internet",
+    "file": "Network and Internet.png",
+    "url": "/icons/xp/Network and Internet.png",
+    "category": "Network"
+  },
+  {
+    "id": "internet-explorer",
+    "label": "Internet Explorer",
+    "file": "Internet Explorer 6.png",
+    "url": "/icons/xp/Internet Explorer 6.png",
+    "category": "Network"
+  },
+  {
+    "id": "security-center",
+    "label": "Security Center",
+    "file": "Security Center.png",
+    "url": "/icons/xp/Security Center.png",
+    "category": "System"
+  },
+  {
+    "id": "help-support",
+    "label": "Help and Support",
+    "file": "Help and Support.png",
+    "url": "/icons/xp/Help and Support.png",
+    "category": "System"
+  },
+  {
+    "id": "search",
+    "label": "Search",
+    "file": "Search.png",
+    "url": "/icons/xp/Search.png",
+    "category": "Actions"
+  },
+  {
+    "id": "back",
+    "label": "Back",
+    "file": "Back.png",
+    "url": "/icons/xp/Back.png",
+    "category": "Actions"
+  },
+  {
+    "id": "paint",
+    "label": "Paint / Design",
+    "file": "Paint.png",
+    "url": "/icons/xp/Paint.png",
+    "category": "Media"
+  },
+  {
+    "id": "system-properties",
+    "label": "System Properties",
+    "file": "System Properties.png",
+    "url": "/icons/xp/System Properties.png",
+    "category": "System"
+  },
+  {
+    "id": "date-time",
+    "label": "Date & Time",
+    "file": "Date and Time.png",
+    "url": "/icons/xp/Date and Time.png",
+    "category": "Settings"
+  },
+  {
+    "id": "key",
+    "label": "Security Key",
+    "file": "Key.png",
+    "url": "/icons/xp/Key.png",
+    "category": "System"
+  },
+  {
+    "id": "calculator",
+    "label": "Calculator",
+    "file": "Calculator.png",
+    "url": "/icons/xp/Calculator.png",
+    "category": "Tools"
+  },
+  {
+    "id": "command-prompt",
+    "label": "Command Prompt",
+    "file": "Command Prompt.png",
+    "url": "/icons/xp/Command Prompt.png",
+    "category": "Tools"
+  },
+  {
+    "id": "explorer",
+    "label": "Explorer",
+    "file": "Explorer.png",
+    "url": "/icons/xp/Explorer.png",
+    "category": "Files"
+  }
+]

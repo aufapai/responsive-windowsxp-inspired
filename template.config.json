@@ -1,0 +1,49 @@
+{
+  "branding": {
+    "siteName": "MyPortfolio_OS",
+    "ownerName": "Your Name",
+    "ownerRole": "Product Builder, Designer & Strategist",
+    "tagline": "Turning complex ideas into clear systems and memorable brands.",
+    "heroTitle": "Hi, I'm Your Name",
+    "heroDescription": "Customize this headline, your portraits, portfolio case studies, and icons directly from /admin (Windows XP Control Panel CMS).",
+    "welcomeLogoUrl": "/images/xp-logo.png",
+    "avatarUrl": "/icons/xp/User Accounts.png",
+    "cutoutPortraitUrl": "/icons/xp/My Computer.png",
+    "casualPortraitUrl": "/icons/xp/My Pictures.png",
+    "locationLabel": "Your City, Country",
+    "footerNote": "WinXP & Frutiger Aero Template by Aufa Rafii Hadibrata (@aufapai) · MIT"
+  },
+  "theme": {
+    "defaultMode": "light"
+  },
+  "welcomeScreen": {
+    "enabled": true,
+    "title": "MyPortfolio_OS",
+    "adminTitle": "Control Panel CMS",
+    "promptText": "To begin, click your user name",
+    "adminPromptText": "Type your password to open Control Panel CMS",
+    "soundEnabled": true,
+    "soundUrl": "/audio/xp-startup.mp3"
+  },
+  "panelIcons": {
+    "hero": "/icons/xp/My Computer.png",
+    "systemDialog": "/icons/xp/Help and Support.png",
+    "pictureViewer": "/icons/xp/My Pictures.png",
+    "nowPlaying": "/icons/xp/Media Center.png",
+    "portfolio": "/icons/xp/Folder Opened.png",
+    "about": "/icons/xp/User Accounts.png",
+    "blog": "/icons/xp/My Documents.png",
+    "wordDoc": "/icons/xp/Notepad.png",
+    "contact": "/icons/xp/OE Create Mail.png",
+    "startMenu": "/icons/xp/Control Panel.png"
+  },
+  "seoGeo": {
+    "canonicalUrl": "https://your-domain.com",
+    "metaTitle": "Your Name | Portfolio & Case Studies",
+    "metaDescription": "Personal portfolio, case studies, and blog powered by Responsive Windows XP & Frutiger Aero Portfolio CMS.",
+    "email": "hello@your-domain.com",
+    "linkedinUrl": "https://linkedin.com",
+    "instagramUrl": "https://instagram.com",
+    "linktreeUrl": ""
+  }
+}
