@@ -24,10 +24,16 @@ export const adminAuth = {
     }
 
     if (res.status === 0 || res.status === 404) {
-      return {
-        success: false,
-        error: 'API Vercel belum berjalan di lokal. Jalankan "vercel dev" atau deploy ke Vercel dengan DATABASE_URL Neon.',
+      const demoSession = {
+        authenticated: true,
+        demoMode: true,
+        email: email || 'demo@local',
+        name: 'Demo Admin',
+        token: 'local-demo-token',
       };
+      localStorage.setItem('admin_token', 'local-demo-token');
+      localStorage.setItem('admin_session', JSON.stringify(demoSession));
+      return { success: true, demoMode: true, session: demoSession };
     }
 
     return { success: false, error: res.data?.error || 'Email atau password salah' };
@@ -454,16 +460,32 @@ export const mediaStore = {
 };
 
 // ─── SITE SETTINGS (CONTROL PANEL CMS) ──────────────
+const DEMO_SETTINGS_KEY = 'winxp_demo_settings';
+
 export const settingsStore = {
   async get() {
     const res = await apiFetch(API.settings);
     if (res.ok && res.data) return res.data;
+    try {
+      const saved = localStorage.getItem(DEMO_SETTINGS_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore storage errors
+    }
     return null;
   },
   async save(config) {
     const res = await apiFetch(API.settings, 'PUT', config);
     if (res.ok && res.data?.success) return { ok: true, settings: res.data.settings };
-    return { ok: false, error: res.data?.error || 'Gagal menyimpan pengaturan ke Neon Postgres' };
+    if (res.status === 0 || res.status === 404) {
+      try {
+        localStorage.setItem(DEMO_SETTINGS_KEY, JSON.stringify(config));
+        return { ok: true, settings: config, demoMode: true };
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
+    }
+    return { ok: false, error: res.data?.error || 'Gagal menyimpan pengaturan' };
   },
   async runSetup() {
     const res = await apiFetch(API.setupDb, 'POST');

@@ -25,7 +25,9 @@ Repository: [https://github.com/aufapai/responsive-windowsxp-inspired](https://g
 
 ---
 
-## Quick Start (Local Development)
+## Quick Start (Local Demo — No Database Required)
+
+You can run the full portfolio **and** the `/admin` Windows XP Control Panel CMS locally without setting up Neon Postgres or any backend:
 
 1. **Clone & Install**
    ```bash
@@ -33,29 +35,29 @@ Repository: [https://github.com/aufapai/responsive-windowsxp-inspired](https://g
    cd responsive-windowsxp-inspired
    npm install
    ```
-2. **Configure Environment**
-   Copy `.env.example` to `.env.local` and set your Neon `DATABASE_URL` plus initial admin credentials (`ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`).
-3. **Customize `template.config.json` (Optional)**
-   Edit `template.config.json` at the repo root for instant defaults, or customize everything later via `/admin`.
-4. **Run Locally**
+2. **Run Locally (Zero-Backend Demo Mode)**
    ```bash
    npm run dev
    ```
-   To test Vercel `/api/*` serverless routes locally, run `vercel dev`.
+   Open `http://localhost:5173/` for the desktop portfolio or `http://localhost:5173/admin` for the Control Panel CMS. When no backend API is detected, `/admin` automatically enters **Local Demo Mode** (persisting settings in `localStorage`).
 
 ---
 
-## Deploy to Vercel + Neon Postgres
+## Connect Your Own Backend (PHP, Node, Python, Go, or Neon Postgres)
 
-1. Push your repository to GitHub and import it into **Vercel**.
-2. Connect **Neon Postgres** in Vercel Storage (automatically sets `DATABASE_URL`).
-3. Set `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD` in Vercel Environment Variables.
-4. *(Optional)* Connect **Vercel Blob** in Vercel Storage to enable direct image/icon uploads inside `/admin` (`BLOB_READ_WRITE_TOKEN`).
-5. Initialize the Neon Postgres tables by visiting:
-   ```text
-   https://<your-domain>.vercel.app/api/setup
-   ```
-   Then log in at `/admin`.
+The frontend communicates with a clean REST JSON contract defined in `src/utils/apiConfig.js`. You can point it to **any backend** by setting `VITE_API_BASE_URL` in `.env.local`:
+
+- **PHP / Laravel / Express / FastAPI / Go:**
+  ```env
+  VITE_API_BASE_URL=http://localhost:8000/api
+  ```
+  Implement JSON endpoints for `/auth`, `/settings`, `/portfolio`, `/blogs`, `/about`, `/messages`, `/traffic`, and `/upload`.
+- **Included Vercel Serverless + Neon Postgres (`/api`):**
+  1. Push your repository to GitHub and import it into **Vercel**.
+  2. Connect **Neon Postgres** in Vercel Storage (automatically sets `DATABASE_URL`).
+  3. Set `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD` in Vercel Environment Variables.
+  4. *(Optional)* Connect **Vercel Blob** for direct image/icon uploads (`BLOB_READ_WRITE_TOKEN`).
+  5. Visit `https://<your-domain>.vercel.app/api/setup` to initialize the tables, then log in at `/admin`.
 
 ---
 
