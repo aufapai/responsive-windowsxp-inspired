@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { mediaStore } from '../../utils/adminStore';
+import { formatBytes } from '../../utils/mediaOptimizer';
 import { renderRichOrMarkdown, isHtmlContent } from '../../utils/contentRenderer';
+import MediaManagerModal from './MediaManagerModal';
 
 function markdownToBasicHtml(text) {
   if (!text) return '<p></p>';
@@ -31,6 +33,8 @@ const RichHtmlEditor = ({ value = '', onChange, placeholder = 'Write your conten
   const [replaceText, setReplaceText] = useState('');
   const [fullscreen, setFullscreen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState('');
+  const [mediaModalOpen, setMediaModalOpen] = useState(false);
   const editorRef = useRef(null);
 
   useEffect(() => {
@@ -69,20 +73,53 @@ const RichHtmlEditor = ({ value = '', onChange, placeholder = 'Write your conten
     exec('insertImage', url);
   };
 
+  const insertMediaHtml = (url, mimeType = '', altName = 'Media') => {
+    const isVid = String(mimeType).startsWith('video/') || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+    const html = isVid
+      ? `<figure><video controls playsinline preload="metadata" src="${url}"></video><figcaption>${altName}</figcaption></figure><p></p>`
+      : `<figure><img src="${url}" alt="${altName}" loading="lazy" /></figure><p></p>`;
+    if (mode === 'compose') {
+      exec('insertHTML', html);
+    } else {
+      onChange(`${value}\n${html}`);
+    }
+  };
+
   const handleUploadImage = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const res = await mediaStore.uploadImage(file);
+    setUploadStatus('Compressing to WebP...');
+    const res = await mediaStore.uploadMedia(file, (msg) => setUploadStatus(msg));
     setUploading(false);
+    e.target.value = '';
     if (res.ok && res.url) {
-      if (mode === 'compose') {
-        exec('insertHTML', `<p><img src="${res.url}" alt="${file.name}" /></p>`);
-      } else {
-        onChange(`${value}\n<p><img src="${res.url}" alt="${file.name}" /></p>`);
-      }
+      const savedTxt = res.savedPercent ? ` (saved ${res.savedPercent}%)` : '';
+      setUploadStatus(`WebP ${formatBytes(res.sizeBytes)}${savedTxt}`);
+      insertMediaHtml(res.url, res.mimeType || 'image/webp', res.filename || file.name);
+      setTimeout(() => setUploadStatus(''), 4000);
     } else {
+      setUploadStatus('');
       window.alert(res.error || 'Image upload failed');
+    }
+  };
+
+  const handleUploadVideoFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadStatus('Optimizing video...');
+    const res = await mediaStore.uploadMedia(file, (msg) => setUploadStatus(msg));
+    setUploading(false);
+    e.target.value = '';
+    if (res.ok && res.url) {
+      const savedTxt = res.savedPercent ? ` (saved ${res.savedPercent}%)` : '';
+      setUploadStatus(`Video ${formatBytes(res.sizeBytes)}${savedTxt}`);
+      insertMediaHtml(res.url, res.mimeType || 'video/mp4', res.filename || file.name);
+      setTimeout(() => setUploadStatus(''), 4000);
+    } else {
+      setUploadStatus('');
+      window.alert(res.error || 'Video upload failed');
     }
   };
 
@@ -225,13 +262,25 @@ const RichHtmlEditor = ({ value = '', onChange, placeholder = 'Write your conten
             <span className="h-5 w-px bg-[#ACA899] mx-0.5" />
 
             {/* Video, Image & Table */}
-            <label className="cursor-pointer px-2 h-7 inline-flex items-center rounded bg-white border border-[#ACA899] hover:bg-[#EEF4FF]">
-              {uploading ? 'Uploading...' : 'Upload Img'}
+            <label className="cursor-pointer px-2 h-7 inline-flex items-center rounded bg-white border border-[#ACA899] hover:bg-[#EEF4FF]" title="Upload Image (Auto-Compress to WebP)">
+              {uploading ? 'Processing...' : 'Upload Img (WebP)'}
               <input type="file" accept="image/*" onChange={handleUploadImage} className="hidden" disabled={uploading} />
             </label>
+            <label className="cursor-pointer px-2 h-7 inline-flex items-center rounded bg-white border border-[#ACA899] hover:bg-[#EEF4FF]" title="Upload Video (MP4/WebM)">
+              Upload Video
+              <input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={handleUploadVideoFile} className="hidden" disabled={uploading} />
+            </label>
+            <button type="button" onClick={() => setMediaModalOpen(true)} className="px-2 h-7 rounded bg-[#EEF4FF] border border-[#0E6FE8] text-[#0A4CA6] font-semibold hover:bg-[#DCEBFF]">
+              Media Library
+            </button>
             <button type="button" onClick={handleInsertImageUrl} className="px-2 h-7 rounded bg-white border border-[#ACA899] hover:bg-[#EEF4FF]">Img URL</button>
-            <button type="button" onClick={handleInsertVideo} className="px-2 h-7 rounded bg-white border border-[#ACA899] hover:bg-[#EEF4FF]">Video</button>
+            <button type="button" onClick={handleInsertVideo} className="px-2 h-7 rounded bg-white border border-[#ACA899] hover:bg-[#EEF4FF]">YouTube</button>
             <button type="button" onClick={handleInsertTable} className="px-2 h-7 rounded bg-white border border-[#ACA899] hover:bg-[#EEF4FF]">Table</button>
+            {uploadStatus && (
+              <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 font-mono text-[11px]">
+                {uploadStatus}
+              </span>
+            )}
 
             <span className="h-5 w-px bg-[#ACA899] mx-0.5" />
 
@@ -277,7 +326,7 @@ const RichHtmlEditor = ({ value = '', onChange, placeholder = 'Write your conten
             contentEditable
             onInput={syncFromEditor}
             data-placeholder={placeholder}
-            className="min-h-[340px] p-5 text-sm sm:text-base text-[#102038] leading-relaxed focus:outline-none [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:my-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-[#0E6FE8] [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-[#B0C2EB] [&_th]:bg-[#EEF4FF] [&_th]:p-2 [&_td]:border [&_td]:border-[#B0C2EB] [&_td]:p-2 [&_img]:max-w-full [&_img]:my-2"
+            className="min-h-[340px] p-5 text-sm sm:text-base text-[#102038] leading-relaxed focus:outline-none [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:my-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-[#0E6FE8] [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-[#B0C2EB] [&_th]:bg-[#EEF4FF] [&_th]:p-2 [&_td]:border [&_td]:border-[#B0C2EB] [&_td]:p-2 [&_img]:max-w-full [&_img]:my-2 [&_video]:max-w-full [&_video]:my-2"
           />
         )}
 
@@ -302,6 +351,12 @@ const RichHtmlEditor = ({ value = '', onChange, placeholder = 'Write your conten
           </div>
         )}
       </div>
+
+      <MediaManagerModal
+        isOpen={mediaModalOpen}
+        onClose={() => setMediaModalOpen(false)}
+        onSelect={(url, item) => insertMediaHtml(url, item?.mime_type || '', item?.pathname || 'Media')}
+      />
     </div>
   );
 };

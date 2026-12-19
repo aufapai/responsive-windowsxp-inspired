@@ -51,7 +51,7 @@ const Footer = () => {
         <span>
           Template by{' '}
           <a
-            href="https://aufarafii.my.id"
+            href="https://github.com/aufapai/responsive-windowsxp-inspired"
             target="_blank"
             rel="noopener noreferrer"
             className="underline hover:text-white font-semibold"
@@ -59,12 +59,7 @@ const Footer = () => {
             Aufa Rafii Hadibrata (@aufapai)
           </a>
           {' · '}
-          <a
-            href="mailto:aufatea1@gmail.com"
-            className="underline hover:text-white"
-          >
-            aufatea1@gmail.com
-          </a>
+          <span className="text-white/75">Fork with attribution</span>
         </span>
         <span className="flex flex-wrap items-center gap-2">
           <a

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { aboutStore } from '../../utils/adminStore';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 import XpWindow from '../xp/XpWindow';
 
 const TABS = [
@@ -11,6 +12,8 @@ const TABS = [
 ];
 
 const About = () => {
+  const { settings } = useSiteSettings();
+  const branding = settings?.branding || {};
   const [aboutData, setAboutData] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
@@ -46,8 +49,9 @@ const About = () => {
             <aside className="lg:col-span-4 p-5 sm:p-6 bg-elevated border-b lg:border-b-0 lg:border-r border-line space-y-5">
               <div className="overflow-hidden rounded-md border-2 border-line bg-surface p-2">
                 <img
-                  src="/icons/xp/My Pictures.png"
-                  alt={aboutData?.name || 'Your Name'}
+                  src={branding.casualPortraitUrl || '/icons/xp/My Pictures.png'}
+                  alt={aboutData?.name || branding.ownerName || 'Your Name'}
+                  onError={(e) => { e.currentTarget.src = '/icons/xp/My Pictures.png'; }}
                   className="w-full max-h-[300px] object-contain rounded"
                 />
               </div>

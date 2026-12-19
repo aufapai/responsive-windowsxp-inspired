@@ -3,13 +3,14 @@ import React from 'react';
 const ALLOWED_TAGS = new Set([
   'P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'STRIKE',
   'H1', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'BLOCKQUOTE',
-  'A', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD',
+  'A', 'IMG', 'VIDEO', 'SOURCE', 'FIGURE', 'FIGCAPTION',
+  'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD',
   'HR', 'SPAN', 'DIV', 'PRE', 'CODE', 'IFRAME',
 ]);
 
 export function isHtmlContent(text) {
   if (!text) return false;
-  return /<\s*(p|h[1-6]|div|ul|ol|table|blockquote|img|iframe|strong|em|br)\b/i.test(text);
+  return /<\s*(p|h[1-6]|div|ul|ol|table|blockquote|img|video|figure|iframe|strong|em|br)\b/i.test(text);
 }
 
 export function sanitizeHtml(rawHtml) {
@@ -61,7 +62,7 @@ export function renderRichOrMarkdown(text) {
     const clean = sanitizeHtml(text);
     return (
       <div
-        className="rich-content space-y-4 text-sm sm:text-base text-ink leading-relaxed [&_h2]:font-display [&_h2]:font-bold [&_h2]:text-2xl [&_h2]:pt-4 [&_h2]:pb-1 [&_h2]:border-b [&_h2]:border-line [&_h3]:font-display [&_h3]:font-bold [&_h3]:text-lg [&_h3]:text-accent [&_h3]:pt-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-accent [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-line [&_th]:bg-elevated [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_td]:border [&_td]:border-line [&_td]:px-3 [&_td]:py-2 [&_img]:max-w-full [&_img]:rounded [&_img]:border [&_img]:border-line [&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:rounded"
+        className="rich-content space-y-4 text-sm sm:text-base text-ink leading-relaxed [&_h2]:font-display [&_h2]:font-bold [&_h2]:text-2xl [&_h2]:pt-4 [&_h2]:pb-1 [&_h2]:border-b [&_h2]:border-line [&_h3]:font-display [&_h3]:font-bold [&_h3]:text-lg [&_h3]:text-accent [&_h3]:pt-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-accent [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-line [&_th]:bg-elevated [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_td]:border [&_td]:border-line [&_td]:px-3 [&_td]:py-2 [&_img]:max-w-full [&_img]:rounded [&_img]:border [&_img]:border-line [&_video]:w-full [&_video]:max-h-[520px] [&_video]:rounded [&_video]:border [&_video]:border-line [&_video]:bg-black [&_figure]:my-4 [&_figcaption]:text-xs [&_figcaption]:text-muted [&_figcaption]:mt-1.5 [&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:rounded"
         dangerouslySetInnerHTML={{ __html: clean }}
       />
     );

@@ -44,8 +44,9 @@ export const API = {
   setupDb: `${API_BASE_URL}/setup`,
   changePassword: `${API_BASE_URL}/auth?action=change-password`,
 
-  // Media Upload (Vercel Blob)
+  // Media Upload & Library (Vercel Blob)
   upload: `${API_BASE_URL}/upload`,
+  media: `${API_BASE_URL}/media`,
 };
 
 /**

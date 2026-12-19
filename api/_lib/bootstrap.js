@@ -5,7 +5,7 @@ const SCHEMA_STATEMENTS = [
     id SERIAL PRIMARY KEY,
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
-    name TEXT NOT NULL DEFAULT 'Your Name',
+    name TEXT NOT NULL DEFAULT 'Aufa Rafii',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_login TIMESTAMPTZ
   )`,
@@ -46,7 +46,7 @@ const SCHEMA_STATEMENTS = [
     excerpt TEXT NOT NULL DEFAULT '',
     content_md TEXT NOT NULL DEFAULT '',
     cover_image TEXT NOT NULL DEFAULT '',
-    author TEXT NOT NULL DEFAULT 'Your Name',
+    author TEXT NOT NULL DEFAULT 'Aufa Rafii',
     read_time TEXT NOT NULL DEFAULT '5 min read',
     published BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -55,7 +55,7 @@ const SCHEMA_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_blogs_published ON blog_posts(published, created_at DESC)`,
   `CREATE TABLE IF NOT EXISTS about_profile (
     id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-    name TEXT NOT NULL DEFAULT 'Your Name',
+    name TEXT NOT NULL DEFAULT 'Aufa Rafii'' Hadibrata',
     headline TEXT NOT NULL DEFAULT 'Business Development | Business Growth Consultant | Digital Marketing',
     bio TEXT NOT NULL DEFAULT '',
     availability_status TEXT NOT NULL DEFAULT '',
@@ -76,11 +76,13 @@ const SCHEMA_STATEMENTS = [
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
     email TEXT NOT NULL,
+    phone TEXT NOT NULL DEFAULT '',
     subject TEXT NOT NULL DEFAULT '',
     message TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'unread' CHECK (status IN ('unread', 'read', 'replied')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
+  `ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT ''`,
   `CREATE INDEX IF NOT EXISTS idx_messages_created ON contact_messages(created_at DESC)`,
   `CREATE TABLE IF NOT EXISTS traffic_events (
     id BIGSERIAL PRIMARY KEY,
@@ -118,26 +120,81 @@ const SCHEMA_STATEMENTS = [
 
 const INITIAL_PROJECTS = [
   {
-    slug: 'sample-systems-project',
-    title: 'Sample Operations & Systems Case Study',
+    slug: 'workflow-lare-music',
+    title: 'Lare Music School Operational Workflow & Admin System',
     category: 'business',
-    summary: 'Starter case study showing how to document workflow, systems architecture, and measurable impact.',
-    cover_image: '',
-    tools: ['React', 'Postgres', 'Systems Design'],
-    status_label: 'Live',
+    summary: 'Restructured attendance verification, instructor payroll, and student billing workflows, cutting monthly administrative turnaround from 7 days to 3 business days.',
+    cover_image: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80',
+    tools: ['AppSheet', 'Google Workspace', 'Digital SOP'],
+    status_label: 'Implemented',
     featured: true,
     sort_order: 1,
   },
   {
-    slug: 'sample-design-project',
-    title: 'Sample Brand & UI/UX Case Study',
-    category: 'ui-ux',
-    summary: 'Starter case study for visual identity, UI/UX, or digital marketing work.',
-    cover_image: '',
-    tools: ['Figma', 'Tailwind CSS'],
-    status_label: 'Live',
+    slug: 'spmb-pgri-12',
+    title: 'Integrated School Admissions (SPMB) Portal - SMP PGRI 12',
+    category: 'business',
+    summary: 'Centralized student admissions portal built on AppSheet & Google Workspace with automated installment tracking, PDF acceptance letters, and role-based audit logs.',
+    cover_image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80',
+    tools: ['AppSheet', 'Google Sheets', 'Google Docs Automation'],
+    status_label: 'Pilot Testing',
     featured: true,
     sort_order: 2,
+  },
+  {
+    slug: 'penjadwalan-lare-music',
+    title: 'Multi-Campus Instructor Scheduling Matrix - Lare Music',
+    category: 'business',
+    summary: 'Conflict-free studio and instructor scheduling matrix across 3 branches (Depok & Kota Wisata) factoring transit buffers and room availability.',
+    cover_image: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1200&q=80',
+    tools: ['AppSheet', 'Google Sheets', 'Google Calendar'],
+    status_label: 'Approved Prototype',
+    featured: true,
+    sort_order: 3,
+  },
+  {
+    slug: 'dataset-hotel-bintang-5',
+    title: '600+ Item 5-Star Hotel Certification Dataset Automation',
+    category: 'business',
+    summary: 'Automated validation and export pipeline for 600+ luxury hotel audit items, reducing delivery time from 2+ weeks to 3 days.',
+    cover_image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',
+    tools: ['Google Flow', 'Gemini API', 'Document Automation'],
+    status_label: 'Completed',
+    featured: true,
+    sort_order: 4,
+  },
+  {
+    slug: 'survival-id',
+    title: 'Survival.ID Smart Personal Finance PWA',
+    category: 'ui-ux',
+    summary: 'Progressive Web App for daily expense tracking connected to Gemini API and Google Workspace for spending pattern insights.',
+    cover_image: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=80',
+    tools: ['PWA', 'Gemini API', 'JavaScript'],
+    status_label: 'Live Prototype',
+    featured: false,
+    sort_order: 5,
+  },
+  {
+    slug: 'sambalin-aza',
+    title: 'Sambalin Aza Culinary Branding & Kitchen SOP System',
+    category: 'graphic-design',
+    summary: 'Packaging visual identity, exclusive menu book, standardized kitchen recipe SOPs, and a 6-month content calendar for a Sundanese culinary brand.',
+    cover_image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=80',
+    tools: ['Adobe Illustrator', 'Photoshop', 'Content Calendar'],
+    status_label: 'Shipped',
+    featured: true,
+    sort_order: 6,
+  },
+  {
+    slug: 'startech-enterprise',
+    title: 'StarTech Enterprise B2B Copy & Visual System',
+    category: 'digital-marketing',
+    summary: 'English B2B company profile copywriting and enterprise software module visuals designed for C-level presentations.',
+    cover_image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80',
+    tools: ['B2B Copywriting', 'Figma', 'Art Direction'],
+    status_label: 'Delivered',
+    featured: false,
+    sort_order: 7,
   },
 ];
 
@@ -146,14 +203,14 @@ export async function ensureDatabaseReady(sql, { resetAdminPassword = false } = 
     await sql.query(stmt);
   }
 
-  const adminEmail = process.env.ADMIN_SEED_EMAIL || 'admin@example.com';
-  const defaultPassword = process.env.ADMIN_SEED_PASSWORD || 'change-me-now';
+  const adminEmail = process.env.ADMIN_SEED_EMAIL || 'aufatea1@gmail.com';
+  const defaultPassword = process.env.ADMIN_SEED_PASSWORD || '1234aufa';
 
   const existingAdmin = await sql`SELECT id FROM admin_users WHERE LOWER(email) = LOWER(${adminEmail}) LIMIT 1`;
   if (existingAdmin.length === 0) {
     await sql`
       INSERT INTO admin_users (email, password_hash, name)
-      VALUES (${adminEmail}, ${hashPassword(defaultPassword)}, 'Your Name')
+      VALUES (${adminEmail}, ${hashPassword(defaultPassword)}, 'Aufa Rafii')
     `;
   } else if (resetAdminPassword) {
     await sql`
@@ -170,41 +227,38 @@ export async function ensureDatabaseReady(sql, { resetAdminPassword = false } = 
     `;
   }
 
-  // Seed sample blog post if empty
-  const blogCount = await sql`SELECT COUNT(*)::int AS count FROM blog_posts`;
-  if ((blogCount[0]?.count ?? 0) === 0) {
-    await sql`
-      INSERT INTO blog_posts (slug, title, category, excerpt, content_md, cover_image, author, read_time, published)
-      VALUES (
-        'welcome-to-portfolio-os',
-        'Welcome to Your Windows XP & Frutiger Aero Portfolio',
-        'Systems',
-        'A starter article rendered inside the Microsoft Word XP reader. Edit or delete this from /admin.',
-        '## Getting Started\n\nCustomize your branding, icons, portfolio projects, and blog posts in **/admin**.',
-        '',
-        'Your Name', '3 min read', TRUE
-      )
-      ON CONFLICT (slug) DO NOTHING
-    `;
-  }
-
-  // Seed default about_profile if empty
   await sql`
-    INSERT INTO about_profile (
-      id, name, headline, bio, skills, experience, education, social, details, portfolio_links, section_order
-    )
+    INSERT INTO blog_posts (slug, title, category, excerpt, content_md, cover_image, author, read_time, published)
+    VALUES
+      (
+        'sistem-dan-proyek',
+        'Sistem & Proyek: Otomasi Alur Kerja dari Sekolah hingga Enterprise',
+        'Business Strategy',
+        'Rangkuman studi kasus nyata: sistem pendaftaran siswa SPMB, penjadwalan multi-gedung Lare, otomasi workflow 1 minggu jadi 3 hari, hingga dataset hotel bintang 5.',
+        'Membangun sistem bukan sekadar merapikan tampilan, melainkan memangkas inefisiensi operasional harian. Artikel ini merangkum 6 proyek nyata dari pendidikan, kuliner, hingga enterprise.',
+        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
+        'Aufa Rafii', '7 min read', TRUE
+      ),
+      (
+        'transformasi-bisnis',
+        'Transformasi Bisnis Digital: Dari Zero Cost Shop ke Strategi Pertumbuhan',
+        'Business',
+        'Membangun fondasi kuat di dunia pemasaran dan kewirausahaan, mulai dari Zero Cost Shop hingga manajemen strategi digital.',
+        'Perjalanan membangun sistem bisnis dan branding dari 2016 hingga saat ini: pelajaran dari Tokopedia marketplace, B2B growth, dan manajemen konten.',
+        'https://images.pexels.com/photos/7289746/pexels-photo-7289746.jpeg?auto=compress&cs=tinysrgb&w=1200',
+        'Aufa Rafii', '5 min read', TRUE
+      )
+    ON CONFLICT (slug) DO NOTHING
+  `;
+
+  await sql`
+    INSERT INTO about_profile (id, name, headline, bio, availability_status)
     VALUES (
       1,
-      'Your Name',
-      'Product Builder, Designer & Strategist',
-      'Customize your bio, work experience, education, and skills from /admin.',
-      '["Product Strategy","Systems Design","UI/UX Design","Brand Identity"]'::jsonb,
-      '[{"role":"Your Current Role","company":"Your Company","period":"2024 - Present","location":"Your City, Country","description":"Describe your key outcomes here."}]'::jsonb,
-      '[{"degree":"Your Degree","school":"Your University","period":"2020 - 2024","gpa":""}]'::jsonb,
-      '{"email":"hello@your-domain.com","linkedin":"https://linkedin.com","instagram":"https://instagram.com"}'::jsonb,
-      '{"location":"Your City, Country","website":"your-domain.com"}'::jsonb,
-      '[{"label":"LinkedIn","url":"https://linkedin.com"}]'::jsonb,
-      '["bio","experience","education","skills","details"]'::jsonb
+      'Aufa Rafii Hadibrata',
+      'Business Development Supervisor, B2B @ HOTs Trading | Systems & Operations (CRM, SQL, ERP, Apps Script) | Digital Marketing & Brand Design',
+      'Business Administration graduate (IPB University, GPA 3.35/4.00) with hands-on experience in B2B business development, digital marketing, and brand design. Strongest at turning messy commercial processes into structured systems: market mapping, CRM and pipeline structure, SOPs, and ERP-style workflow logic, backed by working SQL and Google Apps Script.',
+      'Open for B2B Business Development, Operations Systems & Brand Consulting'
     )
     ON CONFLICT (id) DO NOTHING
   `;

@@ -718,6 +718,26 @@ export const SettingsCategoryEditor = ({ section }) => {
               />
             </div>
           </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-mono text-xs text-muted mb-1">WHATSAPP NUMBER (DIGITS, E.G. 62812...)</label>
+              <input
+                value={draft.seoGeo?.whatsappNumber || ''}
+                onChange={(e) => setDraft({ ...draft, seoGeo: { ...draft.seoGeo, whatsappNumber: e.target.value } })}
+                placeholder="6281234567890"
+                className="w-full px-3 py-2 rounded bg-elevated border border-line text-xs font-mono text-ink"
+              />
+            </div>
+            <div>
+              <label className="block font-mono text-xs text-muted mb-1">PHONE DISPLAY LABEL</label>
+              <input
+                value={draft.seoGeo?.phoneDisplay || ''}
+                onChange={(e) => setDraft({ ...draft, seoGeo: { ...draft.seoGeo, phoneDisplay: e.target.value } })}
+                placeholder="+62 812-3456-7890"
+                className="w-full px-3 py-2 rounded bg-elevated border border-line text-xs font-mono text-ink"
+              />
+            </div>
+          </div>
         </div>
       )}
 

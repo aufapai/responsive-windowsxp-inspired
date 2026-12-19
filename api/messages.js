@@ -9,13 +9,14 @@ export default async function handler(req, res) {
 
     // Public: Submit contact form message
     if (req.method === 'POST') {
-      const { name, email, subject = '', message } = req.body || {};
+      const { name, email, phone = '', whatsapp = '', subject = '', message } = req.body || {};
+      const cleanPhone = String(phone || whatsapp || '').trim().slice(0, 40);
       if (!name?.trim() || !email?.trim() || !message?.trim()) {
         return sendJson(res, 400, { error: 'Nama, email, dan pesan wajib diisi' });
       }
       const rows = await sql`
-        INSERT INTO contact_messages (name, email, subject, message)
-        VALUES (${name.trim()}, ${email.trim()}, ${subject.trim()}, ${message.trim()})
+        INSERT INTO contact_messages (name, email, phone, subject, message)
+        VALUES (${name.trim()}, ${email.trim()}, ${cleanPhone}, ${subject.trim()}, ${message.trim()})
         RETURNING id, created_at
       `;
       return sendJson(res, 201, { success: true, id: rows[0].id });

@@ -7,6 +7,7 @@
  */
 
 import { API, apiFetch } from './apiConfig';
+import { optimizeImageToWebp, optimizeVideo, fileToDataUrl } from './mediaOptimizer';
 
 // ─── AUTH ───────────────────────────────────────────
 export const adminAuth = {
@@ -85,17 +86,18 @@ export const adminAuth = {
 const DEFAULT_BLOGS = [
   {
     id: 'welcome-to-portfolio-os',
-    title: 'Welcome to Your Windows XP & Frutiger Aero Portfolio',
+    title: 'Welcome to Your Windows XP & Frutiger Aero Portfolio OS',
     slug: 'welcome-to-portfolio-os',
     category: 'Systems',
-    excerpt: 'A starter article rendered inside the Microsoft Word XP reader. Edit or delete this from /admin.',
+    excerpt: 'A starter guide rendered inside the Microsoft Word XP reader. Supports auto-WebP images, video uploads, and Zero-Backend Demo Mode.',
     content: `## Getting Started
 
 This sample article is rendered inside the **Microsoft Word XP Document Reader**.
 
-- Open **/admin** to customize your branding, icons, portfolio projects, and blog posts.
+- Open **/admin** to customize your branding, portraits, icons, portfolio projects, and blog posts.
+- Upload images (automatically compressed to **WebP**) or videos directly in the **Notepad Popup Editor**.
 - Switch between **Bliss Day** and **Night Aero** using the taskbar theme toggle.`,
-    cover_image: '',
+    cover_image: '/images/demo-blog-1.jpg',
     author: 'Your Name',
     date: '2026-01-01',
     read_time: '3 min read',
@@ -349,6 +351,10 @@ export const messageStore = {
     const res = await apiFetch(API.messagesList);
     return res.ok && Array.isArray(res.data) ? res.data : [];
   },
+  async updateStatus(id, status = 'replied') {
+    const res = await apiFetch(API.messagesList, 'PATCH', { id, status });
+    return res.ok;
+  },
   async delete(id) {
     await apiFetch(API.messageDelete(id), 'DELETE');
   }
@@ -358,27 +364,34 @@ export const messageStore = {
 export const DEFAULT_PORTFOLIO = [
   {
     id: 'sample-systems-project',
-    title: 'Sample Operations & Systems Case Study',
+    title: 'Operations & CRM Workflow OS',
     category: 'business',
-    image_url: '',
+    image_url: '/images/demo-project-1.jpg',
+    cover_image: '/images/demo-project-1.jpg',
+    tools: ['React', 'Neon Postgres', 'Systems Design', 'Automation'],
+    status_label: 'Demo Case Study',
     description: `## Overview
-Replace this sample project with your own case study in **/admin -> Portfolio Projects**.
+Structured commercial workflow combining automated lead routing, SLA tracking, and real-time KPI monitoring.
 
 ### Problem & Approach
-Describe the challenge, your workflow or system design, and the final measurable result.
+- Replaced fragmented spreadsheets with a unified relational pipeline.
+- Reduced manual handoff time by 60% through automated status triggers.
 
-**Tools:** React · Postgres · Systems Design`,
+**Tools:** React · Neon Postgres · Systems Design`,
     external_link: ''
   },
   {
     id: 'sample-design-project',
-    title: 'Sample Brand & UI/UX Case Study',
+    title: 'Frutiger Aero Design System & UI Kit',
     category: 'ui-ux',
-    image_url: '',
+    image_url: '/images/demo-project-2.jpg',
+    cover_image: '/images/demo-project-2.jpg',
+    tools: ['Figma', 'Tailwind CSS', 'Anime.js', 'WebP Media'],
+    status_label: 'Open-Source UI',
     description: `## Overview
-Showcase your visual identity, UI/UX, or digital marketing work here.
+A responsive Windows XP Luna & Frutiger Aero component system built for modern web browsers, featuring 1:1 window controls and dual Bliss Day / Night Aero themes.
 
-**Tools:** Figma · Tailwind CSS`,
+**Tools:** Figma · Tailwind CSS · Anime.js`,
     external_link: ''
   }
 ];
@@ -427,35 +440,189 @@ export const portfolioStore = {
   }
 };
 
-// ─── MEDIA UPLOAD (VERCEL BLOB) ─────────────────────
+// ─── MEDIA UPLOAD & LIBRARY (VERCEL BLOB + DEMO) ───
+const DEMO_MEDIA_KEY = 'winxp_demo_media';
+
+function readDemoMedia() {
+  try {
+    const raw = localStorage.getItem(DEMO_MEDIA_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDemoMedia(list) {
+  try {
+    localStorage.setItem(DEMO_MEDIA_KEY, JSON.stringify(list.slice(0, 50)));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
 export const mediaStore = {
-  async uploadImage(file) {
-    if (!file) return { ok: false, error: 'Pilih file gambar terlebih dahulu' };
-    if (file.size > 5 * 1024 * 1024) {
-      return { ok: false, error: 'Ukuran gambar maksimal 5MB' };
+  async uploadMedia(file, onStatus) {
+    if (!file) return { ok: false, error: 'Pilih file terlebih dahulu' };
+
+    const isVideo = String(file.type || '').startsWith('video/');
+    const isImage = String(file.type || '').startsWith('image/');
+    if (!isImage && !isVideo) {
+      return { ok: false, error: 'Format harus gambar (JPG/PNG/WebP/GIF) atau video (MP4/WebM)' };
     }
-    const base64Data = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = String(reader.result || '');
-        resolve(result.includes(',') ? result.split(',')[1] : result);
-      };
-      reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
-      reader.readAsDataURL(file);
-    });
+
+    let processedFile = file;
+    let filename = file.name;
+    let contentType = file.type;
+    let savedPercent = 0;
+
+    if (isImage) {
+      onStatus?.('Mengompres gambar ke WebP...');
+      const opt = await optimizeImageToWebp(file);
+      processedFile = opt.file;
+      filename = opt.filename;
+      contentType = opt.mimeType;
+      savedPercent = opt.savedPercent;
+    } else if (isVideo) {
+      if (file.size > 25 * 1024 * 1024) {
+        return { ok: false, error: 'Ukuran video maksimal 25MB' };
+      }
+      onStatus?.('Mengoptimalkan video...');
+      const opt = await optimizeVideo(file);
+      processedFile = opt.file;
+      filename = opt.filename;
+      contentType = opt.mimeType;
+      savedPercent = opt.savedPercent;
+    }
+
+    if (isVideo || processedFile.size > 2.8 * 1024 * 1024) {
+      try {
+        onStatus?.('Mengunggah langsung ke Vercel Blob...');
+        const { upload } = await import('@vercel/blob/client');
+        const token = localStorage.getItem('admin_token') || '';
+        const folder = isVideo ? 'videos' : 'portfolio';
+        const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '-').toLowerCase();
+        const blob = await upload(`${folder}/${Date.now()}-${safeName}`, processedFile, {
+          access: 'public',
+          handleUploadUrl: API.upload,
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        });
+        await apiFetch(API.media, 'POST', {
+          url: blob.url,
+          pathname: blob.pathname,
+          mime_type: contentType,
+          size_bytes: processedFile.size,
+        }).catch(() => {});
+        return {
+          ok: true,
+          url: blob.url,
+          pathname: blob.pathname,
+          filename,
+          mimeType: contentType,
+          sizeBytes: processedFile.size,
+          savedPercent,
+        };
+      } catch (err) {
+        if (isVideo && processedFile.size > 2 * 1024 * 1024) {
+          const objUrl = URL.createObjectURL(processedFile);
+          return {
+            ok: true,
+            url: objUrl,
+            filename,
+            mimeType: contentType,
+            sizeBytes: processedFile.size,
+            savedPercent,
+            demoMode: true,
+          };
+        }
+        if (!isImage) {
+          return { ok: false, error: err?.message || 'Gagal mengunggah video ke Vercel Blob' };
+        }
+      }
+    }
+
+    onStatus?.('Mengunggah...');
+    const dataUrl = await fileToDataUrl(processedFile);
+    const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
 
     const res = await apiFetch(API.upload, 'POST', {
-      filename: file.name,
-      contentType: file.type,
+      filename,
+      contentType,
       base64Data,
     });
     if (res.ok && res.data?.url) {
-      return { ok: true, url: res.data.url };
+      return {
+        ok: true,
+        id: res.data.id,
+        url: res.data.url,
+        pathname: res.data.pathname || filename,
+        filename,
+        mimeType: contentType,
+        sizeBytes: processedFile.size,
+        savedPercent,
+      };
     }
+
+    if (res.status === 0 || res.status === 404) {
+      const demoItem = {
+        id: `demo-${Date.now()}`,
+        url: dataUrl,
+        pathname: filename,
+        mime_type: contentType,
+        size_bytes: processedFile.size,
+        created_at: new Date().toISOString(),
+      };
+      saveDemoMedia([demoItem, ...readDemoMedia()]);
+      return {
+        ok: true,
+        id: demoItem.id,
+        url: dataUrl,
+        pathname: filename,
+        filename,
+        mimeType: contentType,
+        sizeBytes: processedFile.size,
+        savedPercent,
+        demoMode: true,
+      };
+    }
+
     return {
       ok: false,
-      error: res.data?.error || 'Gagal mengunggah gambar. Pastikan Vercel Blob aktif atau paste URL gambar.',
+      error: res.data?.error || 'Gagal mengunggah media. Pastikan Vercel Blob aktif atau paste URL langsung.',
     };
+  },
+
+  async uploadImage(file, onStatus) {
+    return this.uploadMedia(file, onStatus);
+  },
+
+  async listMedia(type = 'all', q = '') {
+    const params = new URLSearchParams();
+    if (type && type !== 'all') params.set('type', type);
+    if (q) params.set('q', q);
+    const url = params.toString() ? `${API.media}?${params.toString()}` : API.media;
+    const res = await apiFetch(url);
+    if (res.ok && Array.isArray(res.data)) {
+      return res.data;
+    }
+    const demo = readDemoMedia();
+    return demo.filter((item) => {
+      const mime = String(item.mime_type || '').toLowerCase();
+      if (type === 'image' && !mime.startsWith('image/')) return false;
+      if (type === 'video' && !mime.startsWith('video/')) return false;
+      if (q && !`${item.pathname || ''} ${item.url || ''}`.toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    });
+  },
+
+  async deleteMedia(id) {
+    if (!id) return false;
+    if (String(id).startsWith('demo-')) {
+      saveDemoMedia(readDemoMedia().filter((m) => m.id !== id));
+      return true;
+    }
+    const res = await apiFetch(`${API.media}?id=${encodeURIComponent(id)}`, 'DELETE');
+    return res.ok;
   },
 };
 

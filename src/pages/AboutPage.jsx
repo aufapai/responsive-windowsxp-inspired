@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { aboutStore, LINKEDIN_ABOUT_DATA } from '../utils/adminStore';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import XpWindow from '../components/xp/XpWindow';
 
 const FALLBACK_DATA = LINKEDIN_ABOUT_DATA;
 
 const AboutPage = () => {
+  const { settings } = useSiteSettings();
+  const branding = settings?.branding || {};
   const [aboutData, setAboutData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -61,8 +64,9 @@ const AboutPage = () => {
             <div className="lg:col-span-5 flex flex-col gap-4">
               <div className="relative rounded-md border-2 border-line overflow-hidden bg-gradient-to-b from-[#6CC4FF] via-[#BCE6FF] to-[#E9F7FF] dark:from-[#12335E] dark:via-[#164275] dark:to-[#0E2440] p-3 pb-0 flex items-end justify-center group">
                 <img
-                  src="/icons/xp/My Computer.png"
+                  src={branding.cutoutPortraitUrl || '/icons/xp/My Computer.png'}
                   alt={data.name}
+                  onError={(e) => { e.currentTarget.src = '/icons/xp/My Computer.png'; }}
                   className="w-full max-h-[380px] object-contain object-bottom drop-shadow-xl"
                 />
                 {/* Preserved Easter Egg Trigger */}
@@ -72,7 +76,7 @@ const AboutPage = () => {
                     const password = prompt(
                       'Selamat! Kamu menemukan Easter Egg.\n\nMasukkan password untuk melanjutkan:'
                     );
-                    if (password === 'ilypai') {
+                    if (password === 'winxp-demo') {
                       window.location.href = '/x9k2m7p4q1s8';
                     } else if (password !== null) {
                       alert('Password salah! Coba hubungi yang punya website.');
@@ -87,8 +91,9 @@ const AboutPage = () => {
 
               <div className="rounded-md border border-line bg-elevated p-2">
                 <img
-                  src="/icons/xp/My Pictures.png"
-                  alt="Potret kasual Your Name"
+                  src={branding.casualPortraitUrl || '/icons/xp/My Pictures.png'}
+                  alt={`Portrait of ${data.name || branding.ownerName || 'Owner'}`}
+                  onError={(e) => { e.currentTarget.src = '/icons/xp/My Pictures.png'; }}
                   className="w-full max-h-[300px] object-contain rounded bg-surface"
                 />
               </div>

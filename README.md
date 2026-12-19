@@ -1,8 +1,10 @@
-# Responsive Windows XP & Frutiger Aero Inspired Portfolio CMS
+# Responsive Windows XP & Frutiger Aero Inspired Portfolio CMS (v3.2)
 
-An open-source, responsive **Windows XP Luna + Frutiger Aero** personal portfolio and CMS starter built with **React 19**, **Vite 7**, **Tailwind CSS 3**, **Anime.js v4**, **Vercel Serverless Functions**, and **Neon Postgres**.
+An open-source, **semi-customizable Windows XP Luna + Frutiger Aero** personal portfolio and CMS starter built with **React 19**, **Vite 7**, **Tailwind CSS 3**, **Anime.js**, **Vercel Serverless Functions**, and **Neon Postgres**.
 
 Repository: [https://github.com/aufapai/responsive-windowsxp-inspired](https://github.com/aufapai/responsive-windowsxp-inspired)
+
+![Portfolio OS v3.2 Demo](public/images/demo-preview.gif)
 
 ---
 
@@ -61,18 +63,26 @@ The frontend communicates with a clean REST JSON contract defined in `src/utils/
 
 ---
 
-## Update Log (v3.0.0)
+## Update Log
 
+### v3.2.0 — Media Manager, Auto-WebP, Notepad Popups & Direct WA Reply
+- **Auto-WebP Image & Video Optimization:** Rich HTML Editor, Blog Cover, Portfolio Cover, and Appearance uploads automatically compress images to **WebP** (preserving transparency) and support direct **MP4/WebM** video uploads via Vercel Blob Client Upload (plus Local Demo Mode fallback).
+- **Media & File Manager (`/admin` + Modal Picker):** Dedicated XP Explorer-style Media Manager in Control Panel with filter tabs (`All Files`, `Images (WebP)`, `Videos`), drag-and-drop upload, copy URL, preview, and delete.
+- **Draggable XP Notepad Editor Popups:** Clicking `Edit` or `+ New` in Blog Posts or Portfolio Projects opens a draggable, maximizable, minimizable **Windows XP Notepad** popup window over the card grid, synced with the Admin XP Taskbar.
+- **Direct WhatsApp, Phone & Email Reply:** Public Contact Messenger now collects WhatsApp/Phone & Subject (plus owner WhatsApp/Call buttons), while `Mail & Contact Inbox` provides 1-click **Reply WhatsApp** (`wa.me`), **Call** (`tel:`), **Reply Email** (`mailto:`), and **Mark Replied** actions.
+- **Semi-Customizable Demo Pack:** Bundled neutral demo images (`public/images/demo-project-1.jpg`, `demo-project-2.jpg`, `demo-blog-1.jpg`), animated GIF preview (`demo-preview.gif`), and clean Windows XP favicon.
+
+### v3.0.0 — Control Panel CMS & Open-Source Bootstrap
 - **Windows XP Control Panel CMS (`/admin`):** Added modular Category View & Classic View Control Panel UI to customize branding, theme mode, panel icons, welcome screen, portfolio projects, blog posts, about/CV, inbox, traffic analytics, and security settings.
 - **1:1 Glossy Window Controls:** Replaced plain text window controls with custom 1:1 Luna Blue & Red PNG assets (`minimize`, `maximize`, `restore`, `close`, `help`) with interactive minimize/maximize/help/close behaviors.
 - **Curated XP Icon Pack & Picker:** Bundled curated Windows XP icons in `public/icons/xp/` with a CMS Icon Picker and Vercel Blob upload support.
-- **Clean Open-Source Bootstrap:** Removed all personal portfolio data, emails, and legacy PHP/cPanel artifacts while preserving template attribution and credits.
 
 ---
 
-## Credits & Attribution
+## Credits, Forking & License
 
-- **Template Author & Watermark:** Created by **Aufa Rafii Hadibrata** ([@aufapai](https://github.com/aufapai)) — Website: [aufarafii.my.id](https://aufarafii.my.id) · Email: [aufatea1@gmail.com](mailto:aufatea1@gmail.com) · Repo: [https://github.com/aufapai/responsive-windowsxp-inspired](https://github.com/aufapai/responsive-windowsxp-inspired). Please keep the footer template attribution watermark intact when using this starter.
+- **Template Author & Watermark:** Created and open-sourced by **Aufa Rafii Hadibrata** ([@aufapai](https://github.com/aufapai)) — Repo: [https://github.com/aufapai/responsive-windowsxp-inspired](https://github.com/aufapai/responsive-windowsxp-inspired).
+- **Fork & Customization Policy:** You are **welcome to fork and semi-customize** this template for your own portfolio or projects, provided you **keep the author credit & footer watermark intact**. Please do **not** strip attribution, re-upload verbatim, or claim this work as your own original creation.
 - **Frutiger Aero Aesthetic Inspiration:** Glossy glassmorphism, translucent taskbar, specular highlights, and aero UI elements inspired by [ashexs/FrutigerAero](https://github.com/ashexs/FrutigerAero/).
 - **Windows XP High Resolution Icon Pack:** Curated XP icon assets in `public/icons/xp/` are sourced from **marchmountain**'s [Windows-XP-High-Resolution-Icon-Pack (Release 02)](https://github.com/marchmountain/-Windows-XP-High-Resolution-Icon-Pack/releases/tag/02).
-- **License:** Source code and template architecture are released under the [MIT License](LICENSE).
+- **License:** Released under the [MIT License](LICENSE) with attribution preserved.

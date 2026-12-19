@@ -4,6 +4,9 @@ import XpWelcomeScreen from '../components/xp/XpWelcomeScreen';
 import { SettingsCategoryEditor } from '../components/admin/SettingsCategoryEditors';
 import TaskManagerTraffic from '../components/admin/TaskManagerTraffic';
 import RichHtmlEditor from '../components/admin/RichHtmlEditor';
+import XpAdminPopupWindow from '../components/admin/XpAdminPopupWindow';
+import MediaManagerModal, { MediaManagerPanel } from '../components/admin/MediaManagerModal';
+import { normalizeWhatsAppNumber, buildWhatsAppReplyUrl, buildMailtoReplyUrl, buildTelUrl } from '../utils/contactLinks';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 
 // ─── WINDOWS XP ADMIN LOGIN SCREEN ──────────────────
@@ -85,12 +88,13 @@ const DashboardTab = ({ blogs, stats, messages }) => {
 };
 
 // ─── BLOG EDITOR TAB ────────────────────────────────
-const BlogsTab = ({ blogs, onRefresh }) => {
+const BlogsTab = ({ blogs, onRefresh, popupState, onPopupStateChange }) => {
   const { settings } = useSiteSettings();
   const blogCats = (settings?.blogCategories || []).filter((c) => c.enabled !== false);
   const [editing, setEditing] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [form, setForm] = useState({ title: '', category: blogCats[0]?.label || 'Business Strategy', excerpt: '', content: '', cover_image: '', author: 'Your Name', read_time: '5 min read', published: 1 });
 
   const handleBlogCoverUpload = async (e) => {
@@ -107,8 +111,21 @@ const BlogsTab = ({ blogs, onRefresh }) => {
     setUploading(false);
   };
 
-  const startNew = () => { setForm({ title: '', category: '', excerpt: '', content: '', cover_image: '', author: 'Your Name', read_time: '5 min read', published: 1 }); setEditing('new'); };
-  const startEdit = (blog) => { setForm({ title: blog.title, category: blog.category, excerpt: blog.excerpt, content: blog.content || '', cover_image: blog.cover_image || blog.coverImage || '', author: blog.author, read_time: blog.read_time || blog.readTime || '5 min read', published: blog.published ? 1 : 0 }); setEditing(blog.id); };
+  const closeEditor = () => {
+    setEditing(null);
+    onPopupStateChange?.(null);
+  };
+
+  const startNew = () => {
+    setForm({ title: '', category: blogCats[0]?.label || '', excerpt: '', content: '', cover_image: '', author: settings?.branding?.ownerName || 'Your Name', read_time: '5 min read', published: 1 });
+    setEditing('new');
+    onPopupStateChange?.({ type: 'blog', title: 'New Blog Post - Notepad', minimized: false });
+  };
+  const startEdit = (blog) => {
+    setForm({ title: blog.title, category: blog.category, excerpt: blog.excerpt, content: blog.content || '', cover_image: blog.cover_image || blog.coverImage || '', author: blog.author, read_time: blog.read_time || blog.readTime || '5 min read', published: blog.published ? 1 : 0 });
+    setEditing(blog.id);
+    onPopupStateChange?.({ type: 'blog', title: `${blog.title || 'Untitled'} - Notepad`, minimized: false });
+  };
 
   const handleSave = async () => {
     if (!form.title.trim()) return alert('Title is required');
@@ -117,7 +134,7 @@ const BlogsTab = ({ blogs, onRefresh }) => {
     } else {
       await blogStore.save({ ...form, id: editing });
     }
-    setEditing(null);
+    closeEditor();
     onRefresh();
   };
 
@@ -127,77 +144,6 @@ const BlogsTab = ({ blogs, onRefresh }) => {
       onRefresh();
     }
   };
-
-  if (editing) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-white">{editing === 'new' ? '✍️ New Blog Post' : '✏️ Edit Blog Post'}</h2>
-          <button onClick={() => setEditing(null)} className="px-4 py-2 rounded-xl bg-white/[0.06] text-white/60 hover:bg-white/[0.1] transition-all text-sm">← Back</button>
-        </div>
-        <div className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] p-6 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Title</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all" placeholder="Blog title..." /></div>
-            <div>
-              <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Category</label>
-              <div className="flex gap-2">
-                <select
-                  value={blogCats.some((c) => c.label === form.category) ? form.category : 'custom'}
-                  onChange={(e) => setForm({ ...form, category: e.target.value === 'custom' ? '' : e.target.value })}
-                  className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all"
-                >
-                  {blogCats.map((c) => (
-                    <option key={c.id} value={c.label} className="bg-[#0a0a1a]">{c.label}</option>
-                  ))}
-                  <option value="custom" className="bg-[#0a0a1a]">+ Custom Category...</option>
-                </select>
-                {!blogCats.some((c) => c.label === form.category) && (
-                  <input
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all"
-                    placeholder="Custom category..."
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Author</label><input value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all" /></div>
-            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Read Time</label><input value={form.read_time} onChange={(e) => setForm({ ...form, read_time: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all" /></div>
-            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Status</label><select value={form.published} onChange={(e) => setForm({ ...form, published: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all"><option value="1" className="bg-[#0a0a1a]">Published</option><option value="0" className="bg-[#0a0a1a]">Draft</option></select></div>
-          </div>
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-medium text-white/50 uppercase tracking-wider">Cover Image URL / Upload</label>
-              <label className="cursor-pointer px-3 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white font-medium transition-all">
-                {uploading ? 'Uploading...' : 'Upload File (Vercel Blob)'}
-                <input type="file" accept="image/*" onChange={handleBlogCoverUpload} className="hidden" disabled={uploading} />
-              </label>
-            </div>
-            <input value={form.cover_image} onChange={(e) => setForm({ ...form, cover_image: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all" placeholder="https://..." />
-            {uploadError && <p className="mt-2 text-xs text-amber-400">{uploadError}</p>}
-            {form.cover_image && <img src={form.cover_image} alt="preview" className="mt-3 h-32 w-full object-cover rounded-xl border border-white/[0.06]" />}
-          </div>
-          <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Excerpt</label><textarea value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} rows={2} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all resize-none" /></div>
-          <div>
-            <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">
-              Content (Compose / HTML Source / Live Preview)
-            </label>
-            <RichHtmlEditor
-              value={form.content}
-              onChange={(val) => setForm({ ...form, content: val })}
-              placeholder="Write your blog article here..."
-            />
-          </div>
-          <div className="flex gap-3 pt-2">
-            <button onClick={handleSave} className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white font-semibold hover:from-violet-500 hover:to-cyan-500 transition-all shadow-lg shadow-violet-500/25">💾 Save Post</button>
-            <button onClick={() => setEditing(null)} className="px-6 py-3 rounded-xl bg-white/[0.06] text-white/60 hover:bg-white/[0.1] transition-all">Cancel</button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
@@ -224,16 +170,104 @@ const BlogsTab = ({ blogs, onRefresh }) => {
         ))}
         {blogs.length === 0 && <div className="text-center py-16 text-white/30"><p className="text-4xl mb-3">📝</p><p>No blog posts yet</p></div>}
       </div>
+
+      {editing && (
+        <XpAdminPopupWindow
+          title={`${form.title || (editing === 'new' ? 'New Blog Post' : 'Untitled')} - Blog Notepad`}
+          icon="/icons/xp/Notepad.png"
+          minimized={Boolean(popupState?.minimized)}
+          zIndex={popupState?.zIndex || 115}
+          onFocus={() => onPopupStateChange?.((prev) => prev ? { ...prev, focused: true } : prev)}
+          onMinimize={() => onPopupStateChange?.((prev) => prev ? { ...prev, minimized: true } : prev)}
+          onClose={closeEditor}
+          menuItems={['File', 'Edit', 'Insert (WebP/Video)', 'View', 'Help']}
+          statusLeft={uploading ? 'Compressing & uploading...' : 'Ready | Auto-WebP & Video'}
+          statusRight={`${String(form.content || '').length} chars`}
+        >
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Title</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all" placeholder="Blog title..." /></div>
+              <div>
+                <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Category</label>
+                <div className="flex gap-2">
+                  <select
+                    value={blogCats.some((c) => c.label === form.category) ? form.category : 'custom'}
+                    onChange={(e) => setForm({ ...form, category: e.target.value === 'custom' ? '' : e.target.value })}
+                    className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all"
+                  >
+                    {blogCats.map((c) => (
+                      <option key={c.id} value={c.label} className="bg-[#0a0a1a]">{c.label}</option>
+                    ))}
+                    <option value="custom" className="bg-[#0a0a1a]">+ Custom Category...</option>
+                  </select>
+                  {!blogCats.some((c) => c.label === form.category) && (
+                    <input
+                      value={form.category}
+                      onChange={(e) => setForm({ ...form, category: e.target.value })}
+                      className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all"
+                      placeholder="Custom category..."
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Author</label><input value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all" /></div>
+              <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Read Time</label><input value={form.read_time} onChange={(e) => setForm({ ...form, read_time: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all" /></div>
+              <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Status</label><select value={form.published} onChange={(e) => setForm({ ...form, published: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all"><option value="1" className="bg-[#0a0a1a]">Published</option><option value="0" className="bg-[#0a0a1a]">Draft</option></select></div>
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label className="block text-xs font-medium text-white/50 uppercase tracking-wider">Cover Image (Auto WebP)</label>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setMediaPickerOpen(true)} className="px-3 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-xs text-cyan-200 font-medium transition-all">
+                    Media Library
+                  </button>
+                  <label className="cursor-pointer px-3 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white font-medium transition-all">
+                    {uploading ? 'Compressing...' : 'Upload WebP'}
+                    <input type="file" accept="image/*" onChange={handleBlogCoverUpload} className="hidden" disabled={uploading} />
+                  </label>
+                </div>
+              </div>
+              <input value={form.cover_image} onChange={(e) => setForm({ ...form, cover_image: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all" placeholder="https://..." />
+              {uploadError && <p className="mt-2 text-xs text-amber-400">{uploadError}</p>}
+              {form.cover_image && <img src={form.cover_image} alt="preview" className="mt-3 h-32 w-full object-cover rounded-xl border border-white/[0.06]" />}
+            </div>
+            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Excerpt</label><textarea value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} rows={2} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all resize-none" /></div>
+            <div>
+              <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">
+                Content (Compose / HTML Source / Live Preview)
+              </label>
+              <RichHtmlEditor
+                value={form.content}
+                onChange={(val) => setForm({ ...form, content: val })}
+                placeholder="Write your blog article here..."
+              />
+            </div>
+            <div className="flex gap-3 pt-2">
+              <button onClick={handleSave} className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white font-semibold hover:from-violet-500 hover:to-cyan-500 transition-all shadow-lg shadow-violet-500/25">💾 Save Post</button>
+              <button onClick={closeEditor} className="px-6 py-3 rounded-xl bg-white/[0.06] text-white/60 hover:bg-white/[0.1] transition-all">Close</button>
+            </div>
+          </div>
+          <MediaManagerModal
+            isOpen={mediaPickerOpen}
+            onClose={() => setMediaPickerOpen(false)}
+            accept="image"
+            onSelect={(url) => setForm((prev) => ({ ...prev, cover_image: url }))}
+          />
+        </XpAdminPopupWindow>
+      )}
     </div>
   );
 };
 
 // ─── PORTFOLIO EDITOR TAB ───────────────────────────
-const PortfolioTab = ({ projects, onRefresh }) => {
+const PortfolioTab = ({ projects, onRefresh, popupState, onPopupStateChange }) => {
   const { settings } = useSiteSettings();
   const [editing, setEditing] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [form, setForm] = useState({ title: '', category: 'business', image_url: '', description: '', external_link: '', tools: '', status_label: '', featured: false });
 
   const uniqueCategories = Array.from(new Set(projects.map(p => p.category))).filter(Boolean);
@@ -253,10 +287,16 @@ const PortfolioTab = ({ projects, onRefresh }) => {
     }))
   ];
 
+  const closeEditor = () => {
+    setEditing(null);
+    onPopupStateChange?.(null);
+  };
+
   const startNew = () => {
     setUploadError('');
     setForm({ title: '', category: 'business', image_url: '', description: '', external_link: '', tools: '', status_label: '', featured: false });
     setEditing('new');
+    onPopupStateChange?.({ type: 'portfolio', title: 'New Project - Notepad', minimized: false });
   };
   const startEdit = (p) => {
     setUploadError('');
@@ -271,6 +311,7 @@ const PortfolioTab = ({ projects, onRefresh }) => {
       featured: Boolean(p.featured),
     });
     setEditing(p.id);
+    onPopupStateChange?.({ type: 'portfolio', title: `${p.title || 'Project'} - Notepad`, minimized: false });
   };
 
   const handleProjectImageUpload = async (e) => {
@@ -290,7 +331,7 @@ const PortfolioTab = ({ projects, onRefresh }) => {
   const handleSave = async () => {
     if (!form.title.trim()) return alert('Title is required');
     await portfolioStore.save({ ...form, id: editing === 'new' ? undefined : editing });
-    setEditing(null);
+    closeEditor();
     onRefresh();
   };
 
@@ -300,75 +341,6 @@ const PortfolioTab = ({ projects, onRefresh }) => {
       onRefresh();
     }
   };
-
-  if (editing) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-white">{editing === 'new' ? '✨ New Project' : '✏️ Edit Project'}</h2>
-          <button onClick={() => setEditing(null)} className="px-4 py-2 rounded-xl bg-white/[0.06] text-white/60 hover:bg-white/[0.1] transition-all text-sm">← Back</button>
-        </div>
-        <div className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] p-6 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Project Title</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" /></div>
-            <div>
-              <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Category</label>
-              <div className="flex gap-2">
-                <select value={categories.some(c => c.id === form.category) ? form.category : 'custom'} onChange={(e) => setForm({ ...form, category: e.target.value === 'custom' ? '' : e.target.value })} className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50">
-                  {categories.map(c => <option key={c.id} value={c.id} className="bg-[#0a0a1a]">{c.label}</option>)}
-                  <option value="custom" className="bg-[#0a0a1a]">+ Enter Custom Category...</option>
-                </select>
-                {(!categories.some(c => c.id === form.category) || form.category === '') && (
-                  <input 
-                    placeholder="Enter slug (e.g. streetwear)..." 
-                    value={form.category} 
-                    onChange={(e) => setForm({ ...form, category: e.target.value.toLowerCase().replace(/\s+/g, '-') })} 
-                    className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50"
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-medium text-white/50 uppercase tracking-wider">Image URL / Upload</label>
-              <label className="cursor-pointer px-3 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white font-medium transition-all">
-                {uploading ? 'Uploading...' : 'Upload File (Vercel Blob)'}
-                <input type="file" accept="image/*" onChange={handleProjectImageUpload} className="hidden" disabled={uploading} />
-              </label>
-            </div>
-            <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="/images/project-x.png or https://..." />
-            {uploadError && <p className="mt-2 text-xs text-amber-400">{uploadError}</p>}
-            {form.image_url && <img src={form.image_url} alt="preview" className="mt-3 h-32 object-cover rounded-xl border border-white/[0.06]" />}
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Tools (comma separated)</label><input value={form.tools} onChange={(e) => setForm({ ...form, tools: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="AppSheet, Figma, Neon" /></div>
-            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Status Label</label><input value={form.status_label} onChange={(e) => setForm({ ...form, status_label: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="Shipped / Implemented" /></div>
-            <div className="flex items-end pb-3">
-              <label className="inline-flex items-center gap-2 text-sm text-white cursor-pointer">
-                <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="w-4 h-4 accent-lime-400" />
-                <span>Featured di Homepage</span>
-              </label>
-            </div>
-          </div>
-          <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">External Link (Optional)</label><input value={form.external_link} onChange={(e) => setForm({ ...form, external_link: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="https://..." /></div>
-          <div>
-            <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">
-              Case Study / Project Details (Compose / HTML Source / Live Preview)
-            </label>
-            <RichHtmlEditor
-              value={form.description}
-              onChange={(val) => setForm({ ...form, description: val })}
-              placeholder="Write your project case study here..."
-            />
-          </div>
-          <div className="flex gap-3 pt-2">
-            <button onClick={handleSave} className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white font-semibold hover:from-violet-500 hover:to-cyan-500 transition-all shadow-lg shadow-violet-500/25">💾 Save Project</button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
@@ -380,7 +352,7 @@ const PortfolioTab = ({ projects, onRefresh }) => {
         {projects.map(p => (
           <div key={p.id} className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] overflow-hidden hover:border-white/[0.12] transition-all group">
             <div className="h-40 relative">
-              <img src={p.image_url || 'https://via.placeholder.com/400x200?text=No+Image'} alt="" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all" />
+              <img src={p.cover_image || p.image_url || '/images/project-business.jpg'} alt="" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all" />
               <div className="absolute top-2 right-2 px-2 py-1 bg-black/60 backdrop-blur-md rounded-lg text-[10px] text-white uppercase tracking-wider border border-white/10">{p.category.replace('-', ' ')}</div>
             </div>
             <div className="p-4">
@@ -395,6 +367,92 @@ const PortfolioTab = ({ projects, onRefresh }) => {
         ))}
         {projects.length === 0 && <div className="text-center py-16 text-white/30"><p className="text-4xl mb-3">🎨</p><p>No projects yet</p></div>}
       </div>
+
+      {editing && (
+        <XpAdminPopupWindow
+          title={`${form.title || (editing === 'new' ? 'New Project' : 'Untitled')} - Project Notepad`}
+          icon="/icons/xp/Notepad.png"
+          minimized={Boolean(popupState?.minimized)}
+          zIndex={popupState?.zIndex || 115}
+          onFocus={() => onPopupStateChange?.((prev) => prev ? { ...prev, focused: true } : prev)}
+          onMinimize={() => onPopupStateChange?.((prev) => prev ? { ...prev, minimized: true } : prev)}
+          onClose={closeEditor}
+          menuItems={['File', 'Edit', 'Insert (WebP/Video)', 'View', 'Help']}
+          statusLeft={uploading ? 'Compressing & uploading...' : 'Ready | Auto-WebP & Video'}
+          statusRight={`${String(form.description || '').length} chars`}
+        >
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Project Title</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" /></div>
+              <div>
+                <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Category</label>
+                <div className="flex gap-2">
+                  <select value={categories.some(c => c.id === form.category) ? form.category : 'custom'} onChange={(e) => setForm({ ...form, category: e.target.value === 'custom' ? '' : e.target.value })} className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50">
+                    {categories.map(c => <option key={c.id} value={c.id} className="bg-[#0a0a1a]">{c.label}</option>)}
+                    <option value="custom" className="bg-[#0a0a1a]">+ Enter Custom Category...</option>
+                  </select>
+                  {(!categories.some(c => c.id === form.category) || form.category === '') && (
+                    <input 
+                      placeholder="Enter slug (e.g. streetwear)..." 
+                      value={form.category} 
+                      onChange={(e) => setForm({ ...form, category: e.target.value.toLowerCase().replace(/\s+/g, '-') })} 
+                      className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label className="block text-xs font-medium text-white/50 uppercase tracking-wider">Cover Image (Auto WebP)</label>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setMediaPickerOpen(true)} className="px-3 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-xs text-cyan-200 font-medium transition-all">
+                    Media Library
+                  </button>
+                  <label className="cursor-pointer px-3 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white font-medium transition-all">
+                    {uploading ? 'Compressing...' : 'Upload WebP'}
+                    <input type="file" accept="image/*" onChange={handleProjectImageUpload} className="hidden" disabled={uploading} />
+                  </label>
+                </div>
+              </div>
+              <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="/images/project-x.png or https://..." />
+              {uploadError && <p className="mt-2 text-xs text-amber-400">{uploadError}</p>}
+              {form.image_url && <img src={form.image_url} alt="preview" className="mt-3 h-32 object-cover rounded-xl border border-white/[0.06]" />}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Tools (comma separated)</label><input value={form.tools} onChange={(e) => setForm({ ...form, tools: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="AppSheet, Figma, Neon" /></div>
+              <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Status Label</label><input value={form.status_label} onChange={(e) => setForm({ ...form, status_label: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="Shipped / Implemented" /></div>
+              <div className="flex items-end pb-3">
+                <label className="inline-flex items-center gap-2 text-sm text-white cursor-pointer">
+                  <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="w-4 h-4 accent-lime-400" />
+                  <span>Featured di Homepage</span>
+                </label>
+              </div>
+            </div>
+            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">External Link (Optional)</label><input value={form.external_link} onChange={(e) => setForm({ ...form, external_link: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="https://..." /></div>
+            <div>
+              <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">
+                Case Study / Project Details (Compose / HTML Source / Live Preview)
+              </label>
+              <RichHtmlEditor
+                value={form.description}
+                onChange={(val) => setForm({ ...form, description: val })}
+                placeholder="Write your project case study here..."
+              />
+            </div>
+            <div className="flex gap-3 pt-2">
+              <button onClick={handleSave} className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white font-semibold hover:from-violet-500 hover:to-cyan-500 transition-all shadow-lg shadow-violet-500/25">💾 Save Project</button>
+              <button onClick={closeEditor} className="px-6 py-3 rounded-xl bg-white/[0.06] text-white/60 hover:bg-white/[0.1] transition-all">Close</button>
+            </div>
+          </div>
+          <MediaManagerModal
+            isOpen={mediaPickerOpen}
+            onClose={() => setMediaPickerOpen(false)}
+            accept="image"
+            onSelect={(url) => setForm((prev) => ({ ...prev, image_url: url }))}
+          />
+        </XpAdminPopupWindow>
+      )}
     </div>
   );
 };
@@ -408,24 +466,95 @@ const MessagesTab = ({ messages, onRefresh }) => {
     }
   };
 
+  const handleStatusToggle = async (m) => {
+    const nextStatus = m.status === 'replied' ? 'read' : 'replied';
+    await messageStore.updateStatus(m.id, nextStatus);
+    onRefresh();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-white">📨 Contact Messages</h2>
       </div>
       <div className="space-y-3">
-        {messages.map(m => (
-          <div key={m.id} className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] p-5 relative overflow-hidden group">
-            <div className="flex justify-between items-start mb-2">
-              <div>
-                <h3 className="text-white font-medium">{m.subject || 'No Subject'}</h3>
-                <p className="text-xs text-white/40">From: {m.name} ({m.email}) • {new Date(m.created_at).toLocaleString()}</p>
+        {messages.map((m) => {
+          const waUrl = buildWhatsAppReplyUrl(m);
+          const telUrl = buildTelUrl(m.phone || '');
+          const mailUrl = buildMailtoReplyUrl(m);
+          const hasValidWa = Boolean(normalizeWhatsAppNumber(m.phone || ''));
+          const statusColor =
+            m.status === 'replied'
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+              : m.status === 'read'
+                ? 'bg-sky-500/15 text-sky-300 border-sky-400/30'
+                : 'bg-amber-500/15 text-amber-300 border-amber-400/30';
+
+          return (
+            <div key={m.id} className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] p-5 relative overflow-hidden group">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-2">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-white font-medium">{m.subject || 'No Subject'}</h3>
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase border ${statusColor}`}>
+                      {m.status || 'unread'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/60">
+                    From: <span className="text-white font-semibold">{m.name}</span> ({m.email})
+                    {m.phone ? ` • 📱 ${m.phone}` : ''} • {new Date(m.created_at).toLocaleString()}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  {hasValidWa && waUrl && (
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => messageStore.updateStatus(m.id, 'replied').then(() => onRefresh())}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 transition-all text-xs font-semibold"
+                    >
+                      Reply WhatsApp
+                    </a>
+                  )}
+                  {telUrl && (
+                    <a
+                      href={telUrl}
+                      className="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 transition-all text-xs font-semibold"
+                    >
+                      Call
+                    </a>
+                  )}
+                  {mailUrl && (
+                    <a
+                      href={mailUrl}
+                      onClick={() => messageStore.updateStatus(m.id, 'replied').then(() => onRefresh())}
+                      className="px-3 py-1.5 rounded-lg bg-violet-500/20 text-violet-300 hover:bg-violet-500/30 transition-all text-xs font-semibold"
+                    >
+                      Reply Email
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleStatusToggle(m)}
+                    className="px-3 py-1.5 rounded-lg bg-white/[0.06] text-white/75 hover:bg-white/15 transition-all text-xs"
+                  >
+                    {m.status === 'replied' ? 'Unmark Replied' : 'Mark Replied'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(m.id)}
+                    className="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all text-xs"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
-              <button onClick={() => handleDelete(m.id)} className="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 transition-all text-xs">Delete</button>
+              <div className="p-3 mt-3 bg-black/20 rounded-xl border border-white/5 text-sm text-white/70 whitespace-pre-wrap">{m.message}</div>
             </div>
-            <div className="p-3 mt-3 bg-black/20 rounded-xl border border-white/5 text-sm text-white/70 whitespace-pre-wrap">{m.message}</div>
-          </div>
-        ))}
+          );
+        })}
         {messages.length === 0 && <div className="text-center py-16 text-white/30"><p className="text-4xl mb-3">📭</p><p>No messages yet</p></div>}
       </div>
     </div>
@@ -548,7 +677,7 @@ const AboutTab = () => {
   };
 
   const handleLoadLinkedIn = () => {
-    if (window.confirm('Load sample starter profile data into the editor?')) {
+    if (window.confirm('Muat data profil lengkap dari CV / LinkedIn (10 Pengalaman, IPB, Skills Badges, Kontak, dsb)?')) {
       const preset = aboutStore.getLinkedInPreset();
       setForm(preset);
       alert('Data LinkedIn berhasil dimuat ke editor! Jangan lupa klik "Save Changes" untuk menyimpan ke database.');
@@ -864,7 +993,7 @@ const AboutTab = () => {
                 <h4 className="text-sm font-semibold text-white">➕ Add Experience</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input placeholder="Job Role / Title (contoh: Business Development Manager)..." value={newExp.role} onChange={(e) => setNewExp({ ...newExp, role: e.target.value })} className="px-4 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-xl text-sm text-white" />
-                  <input placeholder="Company (e.g. Acme Corp)..." value={newExp.company} onChange={(e) => setNewExp({ ...newExp, company: e.target.value })} className="px-4 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-xl text-sm text-white" />
+                  <input placeholder="Company (contoh: Hots Trading)..." value={newExp.company} onChange={(e) => setNewExp({ ...newExp, company: e.target.value })} className="px-4 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-xl text-sm text-white" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input placeholder="Period (contoh: January 2026 - Present)..." value={newExp.period} onChange={(e) => setNewExp({ ...newExp, period: e.target.value })} className="px-4 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-xl text-sm text-white" />
@@ -1155,6 +1284,7 @@ const CP_CATEGORIES = [
   { id: 'icons', label: 'Panel & Window Icons', desc: 'Swap Windows XP icons for every panel & window', icon: '/icons/xp/Folder Options.png', type: 'settings' },
   { id: 'portfolio', label: 'Portfolio Projects', desc: 'Add, edit, feature & upload project images', icon: '/icons/xp/Briefcase.png', type: 'legacy' },
   { id: 'blogs', label: 'Blog & Word Documents', desc: 'Rich HTML / Source / Live Preview editor for articles', icon: '/icons/xp/My Documents.png', type: 'legacy' },
+  { id: 'media', label: 'Media & File Manager', desc: 'Manage WebP images & videos (upload, filter & copy URL)', icon: '/icons/xp/My Pictures.png', type: 'legacy' },
   { id: 'about', label: 'User Accounts & Profile', desc: 'Edit bio, work experience, education & skills', icon: '/icons/xp/User Accounts.png', type: 'legacy' },
   { id: 'cv', label: 'CV Markdown Document', desc: 'Edit downloadable/printable CV markdown', icon: '/icons/xp/Notepad.png', type: 'legacy' },
   { id: 'messages', label: 'Mail & Contact Inbox', desc: 'Read & manage incoming contact messages', icon: '/icons/xp/OE Create Mail.png', type: 'legacy' },
@@ -1176,6 +1306,7 @@ const AdminPanel = () => {
   const [cpMinimized, setCpMinimized] = useState(false);
   const [tmOpen, setTmOpen] = useState(false);
   const [tmMinimized, setTmMinimized] = useState(false);
+  const [editorPopup, setEditorPopup] = useState(null);
   const [startOpen, setStartOpen] = useState(false);
   const [clock, setClock] = useState('');
   const [blogs, setBlogs] = useState([]);
@@ -1552,8 +1683,23 @@ const AdminPanel = () => {
                 ) : (
                   <div className="p-5 sm:p-6 rounded-md bg-[#0F1B33] text-white border border-[#2B456B] shadow-lg">
                     {activeTab === 'dashboard' && <DashboardTab blogs={blogs} stats={stats} messages={messages} />}
-                    {activeTab === 'blogs' && <BlogsTab blogs={blogs} onRefresh={refreshData} />}
-                    {activeTab === 'portfolio' && <PortfolioTab projects={projects} onRefresh={refreshData} />}
+                    {activeTab === 'blogs' && (
+                      <BlogsTab
+                        blogs={blogs}
+                        onRefresh={refreshData}
+                        popupState={editorPopup}
+                        onPopupStateChange={setEditorPopup}
+                      />
+                    )}
+                    {activeTab === 'portfolio' && (
+                      <PortfolioTab
+                        projects={projects}
+                        onRefresh={refreshData}
+                        popupState={editorPopup}
+                        onPopupStateChange={setEditorPopup}
+                      />
+                    )}
+                    {activeTab === 'media' && <MediaManagerPanel />}
                     {activeTab === 'cv' && <CvTab />}
                     {activeTab === 'about' && <AboutTab />}
                     {activeTab === 'messages' && <MessagesTab messages={messages} onRefresh={refreshData} />}
@@ -1673,6 +1819,21 @@ const AdminPanel = () => {
               >
                 <img src="/icons/xp/Performance.png" alt="" className="w-4 h-4 object-contain" />
                 <span>Windows Task Manager</span>
+              </button>
+            )}
+
+            {editorPopup && (
+              <button
+                type="button"
+                onClick={() => setEditorPopup((prev) => (prev ? { ...prev, minimized: !prev.minimized } : prev))}
+                className={`h-8 px-3 rounded text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap max-w-[200px] transition-colors ${
+                  !editorPopup.minimized
+                    ? 'bg-[#1245A8] text-white border border-white/40 shadow-inner'
+                    : 'bg-white/15 text-white hover:bg-white/25'
+                }`}
+              >
+                <img src="/icons/xp/Notepad.png" alt="" className="w-4 h-4 object-contain shrink-0" />
+                <span className="truncate">{editorPopup.title || 'Notepad'}</span>
               </button>
             )}
 

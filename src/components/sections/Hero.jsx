@@ -219,7 +219,7 @@ const Hero = () => {
                       {nowPlaying.eyebrow || 'CURRENT FOCUS'}
                     </div>
                     <div className="font-bold text-xs text-ink leading-snug">
-                      {nowPlaying.title || 'B2B Business Dev @ HOTs Trading'}
+                      {nowPlaying.title || 'Product Systems & Visual Brand'}
                     </div>
                     <div className="text-[11px] text-muted">
                       {nowPlaying.subtitle || 'CRM, SQL, ERP Workflows & Brand Direction'}

@@ -1,11 +1,11 @@
--- Neon Postgres Schema for Your Name' Portfolio v2
+-- Neon Postgres Schema for Aufa Rafii' Portfolio v2
 -- Run via: node db/seed.mjs (requires DATABASE_URL in .env.local or Vercel env)
 
 CREATE TABLE IF NOT EXISTS admin_users (
   id SERIAL PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
-  name TEXT NOT NULL DEFAULT 'Your Name',
+  name TEXT NOT NULL DEFAULT 'Aufa Rafii',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   last_login TIMESTAMPTZ
 );
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS blog_posts (
   excerpt TEXT NOT NULL DEFAULT '',
   content_md TEXT NOT NULL DEFAULT '',
   cover_image TEXT NOT NULL DEFAULT '',
-  author TEXT NOT NULL DEFAULT 'Your Name',
+  author TEXT NOT NULL DEFAULT 'Aufa Rafii',
   read_time TEXT NOT NULL DEFAULT '5 min read',
   published BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -62,7 +62,7 @@ CREATE INDEX IF NOT EXISTS idx_blogs_published ON blog_posts(published, created_
 
 CREATE TABLE IF NOT EXISTS about_profile (
   id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  name TEXT NOT NULL DEFAULT 'Your Name',
+  name TEXT NOT NULL DEFAULT 'Aufa Rafii'' Hadibrata',
   headline TEXT NOT NULL DEFAULT 'Business Development | Business Growth Consultant | Digital Marketing',
   bio TEXT NOT NULL DEFAULT '',
   availability_status TEXT NOT NULL DEFAULT '',
@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   id SERIAL PRIMARY KEY,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
+  phone TEXT NOT NULL DEFAULT '',
   subject TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'unread' CHECK (status IN ('unread', 'read', 'replied')),

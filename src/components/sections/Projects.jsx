@@ -164,6 +164,7 @@ const Projects = () => {
                   <img
                     src={flagship.cover_image || flagship.image_url || '/images/project-business.jpg'}
                     alt={flagship.title}
+                    onError={(e) => { e.currentTarget.src = '/images/project-business.jpg'; }}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -221,6 +222,7 @@ const Projects = () => {
                       <img
                         src={project.cover_image || project.image_url || '/images/project-business.jpg'}
                         alt={project.title}
+                        onError={(e) => { e.currentTarget.src = '/images/project-business.jpg'; }}
                         className="w-full h-full object-cover"
                       />
                     </div>

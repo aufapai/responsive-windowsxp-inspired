@@ -117,6 +117,7 @@ const CategoryExplorerPage = ({
                       <img
                         src={item.cover_image || item.image_url || '/images/project-business.jpg'}
                         alt={item.title}
+                        onError={(e) => { e.currentTarget.src = '/images/project-business.jpg'; }}
                         className="w-full h-full object-cover"
                       />
                     </div>

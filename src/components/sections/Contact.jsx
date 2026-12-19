@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
 import { messageStore } from '../../utils/adminStore';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { buildWhatsAppDirectUrl, buildTelUrl } from '../../utils/contactLinks';
 import XpWindow from '../xp/XpWindow';
 
 const Contact = () => {
   const { settings } = useSiteSettings();
   const branding = settings?.branding || {};
   const seoGeo = settings?.seoGeo || {};
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [status, setStatus] = useState('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const ownerWaUrl = buildWhatsAppDirectUrl(seoGeo.whatsappNumber || '');
+  const ownerTelUrl = buildTelUrl(seoGeo.whatsappNumber || seoGeo.phoneDisplay || '');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,7 +29,7 @@ const Contact = () => {
       const res = await messageStore.send(formData);
       if (res.success || res.status === 'success') {
         setStatus('success');
-        setFormData({ name: '', email: '', message: '' });
+        setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
       } else {
         setStatus('error');
         setErrorMsg(res.error || 'Failed to send message. Please try again or reach out via email.');
@@ -45,7 +48,7 @@ const Contact = () => {
     <section id="contact" className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <XpWindow
-          title={`${branding.siteName || 'Owner'} Messenger - Send a Direct Message`}
+          title={`${branding.siteName || 'MyPortfolio_OS'} Messenger - Send a Direct Message`}
           subtitle="Online"
           windowKey="contact"
           helpText="Messages submitted here are saved directly into your Neon Postgres Inbox in Control Panel (/admin)."
@@ -87,7 +90,38 @@ const Contact = () => {
                     {seoGeo.email || 'hello@your-domain.com'}
                   </a>
                 </div>
+                {(seoGeo.phoneDisplay || seoGeo.whatsappNumber) && (
+                  <div>
+                    <span className="font-mono text-xs text-muted block">WHATSAPP / PHONE</span>
+                    <a
+                      href={ownerWaUrl || ownerTelUrl}
+                      target={ownerWaUrl ? '_blank' : undefined}
+                      rel={ownerWaUrl ? 'noopener noreferrer' : undefined}
+                      className="font-semibold text-accent hover:underline"
+                    >
+                      {seoGeo.phoneDisplay || `+${seoGeo.whatsappNumber}`}
+                    </a>
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-2 pt-2">
+                  {ownerWaUrl && (
+                    <a
+                      href={ownerWaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="aero-btn min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-xs font-bold"
+                    >
+                      WhatsApp
+                    </a>
+                  )}
+                  {ownerTelUrl && (
+                    <a
+                      href={ownerTelUrl}
+                      className="aero-btn-secondary min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-xs font-semibold"
+                    >
+                      Call
+                    </a>
+                  )}
                   {seoGeo.linkedinUrl && (
                     <a
                       href={seoGeo.linkedinUrl}
@@ -178,6 +212,37 @@ const Contact = () => {
                         onChange={handleChange}
                         disabled={status === 'submitting'}
                         placeholder="you@domain.com"
+                        className="w-full min-h-[42px] rounded bg-elevated border border-line px-3.5 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="phone" className="block font-mono text-xs text-muted mb-1.5">
+                        WHATSAPP / PHONE
+                      </label>
+                      <input
+                        type="tel"
+                        id="phone"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        disabled={status === 'submitting'}
+                        placeholder="+62 812-3456-7890 / 0812..."
+                        className="w-full min-h-[42px] rounded bg-elevated border border-line px-3.5 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="subject" className="block font-mono text-xs text-muted mb-1.5">
+                        SUBJECT (OPTIONAL)
+                      </label>
+                      <input
+                        type="text"
+                        id="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        disabled={status === 'submitting'}
+                        placeholder="Project / Collaboration / Inquiry"
                         className="w-full min-h-[42px] rounded bg-elevated border border-line px-3.5 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent"
                       />
                     </div>
