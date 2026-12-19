@@ -4,7 +4,23 @@ An open-source, **semi-customizable Windows XP Luna + Frutiger Aero** personal p
 
 Repository: [https://github.com/aufapai/responsive-windowsxp-inspired](https://github.com/aufapai/responsive-windowsxp-inspired)
 
-![Portfolio OS v3.2 Demo](public/images/demo-preview.gif)
+![Portfolio OS v3.2 Live Browser Demo](public/images/demo-preview.gif)
+
+---
+
+## Screenshots (Live Browser Preview)
+
+| XP Welcome Screen | Bliss Day Desktop |
+| :---: | :---: |
+| ![XP Welcome Screen](public/images/screenshots/welcome.png) | ![Bliss Day Desktop](public/images/screenshots/desktop-bliss.png) |
+
+| Night Aero + Portfolio Explorer | Control Panel + XP Notepad Popup |
+| :---: | :---: |
+| ![Night Aero Portfolio](public/images/screenshots/portfolio-night-aero.png) | ![Control Panel Notepad Popup](public/images/screenshots/control-panel-notepad.png) |
+
+| Media & File Manager (Auto-WebP + Video) | Windows Task Manager Traffic Monitor |
+| :---: | :---: |
+| ![Media & File Manager](public/images/screenshots/media-manager.png) | ![Windows Task Manager](public/images/screenshots/task-manager.png) |
 
 ---
 
